@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "traceloop"
+resolve_s3 = true
+s3_prefix = "traceloop"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+image_repositories = ["WorkerFunction"]
+
+[default.build.parameters]
+cached = true
+parallel = true
