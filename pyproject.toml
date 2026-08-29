@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68,<81", "wheel>=0.42,<1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencv-evidence-loop"
+version = "0.1.0"
+description = "A deterministic OpenCV evidence loop for visual inspection prototypes."
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "OpenCV Evidence Loop contributors" }
+]
+dependencies = [
+  "numpy==2.5.2",
+  "opencv-python-headless==5.0.0.93",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "License :: OSI Approved :: Apache Software License",
+]
+
+[project.scripts]
+evidence-loop = "evidence_loop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+

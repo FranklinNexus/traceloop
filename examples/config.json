@@ -1,0 +1,11 @@
+{
+  "pixel_delta": 24,
+  "min_contour_area": 80,
+  "watch_area_ratio": 0.008,
+  "fault_area_ratio": 0.035,
+  "blur_kernel": 5,
+  "morphology_kernel": 3,
+  "max_regions": 12,
+  "baseline_update_rate": 0.0
+}
+

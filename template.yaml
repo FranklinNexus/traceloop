@@ -1,0 +1,87 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: TraceLoop evidence ingestion and judge-facing trace API.
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 30
+    MemorySize: 512
+    Architectures: [arm64]
+
+Resources:
+  EvidenceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireDemoEvidence
+            Status: Enabled
+            ExpirationInDays: 14
+
+  TraceTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      PrimaryKey:
+        Name: trace_id
+        Type: String
+      BillingMode: PAY_PER_REQUEST
+
+  EvidenceQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 60
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/aws_lambda/
+      Handler: ingest.handler
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref EvidenceBucket
+        - DynamoDBWritePolicy:
+            TableName: !Ref TraceTable
+        - SQSSendMessagePolicy:
+            QueueName: !GetAtt EvidenceQueue.QueueName
+      Environment:
+        Variables:
+          EVIDENCE_BUCKET: !Ref EvidenceBucket
+          TRACE_TABLE: !Ref TraceTable
+          EVIDENCE_QUEUE_URL: !Ref EvidenceQueue
+      Events:
+        Ingest:
+          Type: Api
+          Properties:
+            Path: /evidence
+            Method: post
+
+  WorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/aws_lambda/
+      Handler: worker.handler
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref EvidenceBucket
+        - DynamoDBWritePolicy:
+            TableName: !Ref TraceTable
+      Events:
+        Queue:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt EvidenceQueue.Arn
+            BatchSize: 1
+
+Outputs:
+  EvidenceApi:
+    Description: POST endpoint for observation envelopes
+    Value: !Sub https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/evidence
+  EvidenceBucket:
+    Value: !Ref EvidenceBucket
+  TraceTable:
+    Value: !Ref TraceTable

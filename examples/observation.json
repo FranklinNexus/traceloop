@@ -1,0 +1,12 @@
+{
+  "trace_id": "fixture-demo-0001",
+  "opencv_version": "5.0.0",
+  "frame_uri": "s3://EXAMPLE_BUCKET/fixtures/fault-0001.png",
+  "observation": {
+    "led_state": "red",
+    "alignment_score": 0.52,
+    "defect_score": 0.72,
+    "confidence": 0.81
+  },
+  "next_action": "rerun_fixture"
+}
